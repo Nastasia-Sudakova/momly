@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Momly — Твой личный помощник в материнстве</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e8eaf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Декоративные круги на фоне */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            z-index: 0;
+        }
+        body::before {
+            width: 300px;
+            height: 300px;
+            background: #f8bbd0;
+            top: -100px;
+            left: -100px;
+        }
+        body::after {
+            width: 400px;
+            height: 400px;
+            background: #b39ddb;
+            bottom: -150px;
+            right: -150px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(186, 104, 200, 0.15);
+            padding: 40px 36px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .logo-text {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ec407a, #ab47bc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+
+        .logo-subtitle {
+            text-align: center;
+            color: #8e6a9e;
+            font-size: 14px;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        /* Табы переключения */
+        .tabs {
+            display: flex;
+            background: rgba(236, 200, 220, 0.3);
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 28px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #8e6a9e;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .tab.active {
+            background: white;
+            color: #ab47bc;
+            box-shadow: 0 2px 8px rgba(171, 71, 188, 0.15);
+        }
+
+        /* Формы */
+        .form {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .form.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #6d4c7d;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="date"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #e1bee7;
+            border-radius: 12px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            color: #4a148c;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #ab47bc;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(171, 71, 188, 0.1);
+        }
+
+        input::placeholder {
+            color: #b39ddb;
+        }
+
+        /* Выбор статуса */
+        .status-selector {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .status-option {
+            position: relative;
+        }
+
+        .status-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .status-option label {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            border: 1.5px solid #e1bee7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: rgba(255, 255, 255, 0.7);
+            margin: 0;
+            font-size: 15px;
+            color: #6d4c7d;
+        }
+
+        .status-option label:hover {
+            border-color: #ba68c8;
+            background: rgba(248, 187, 208, 0.15);
+        }
+
+        .status-option input[type="radio"]:checked + label {
+            border-color: #ab47bc;
+            background: linear-gradient(135deg, rgba(248, 187, 208, 0.3), rgba(206, 147, 216, 0.3));
+            color: #6a1b9a;
+            font-weight: 500;
+        }
+
+        .status-emoji {
+            font-size: 22px;
+            margin-right: 12px;
+        }
+
+        /* Условные поля */
+        .conditional-field {
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .conditional-field.visible {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 200px; }
+        }
+
+        /* Кнопка */
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ec407a, #ab47bc);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            box-shadow: 0 4px 14px rgba(171, 71, 188, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(171, 71, 188, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Разделитель */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #b39ddb;
+            font-size: 13px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e1bee7;
+        }
+
+        .divider span {
+            padding: 0 12px;
+        }
+
+        /* Чекбокс согласия */
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 16px 0;
+            font-size: 13px;
+            color: #6d4c7d;
+            line-height: 1.4;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-top: 2px;
+            accent-color: #ab47bc;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-group a {
+            color: #ab47bc;
+            text-decoration: none;
+        }
+
+        .checkbox-group a:hover {
+            text-decoration: underline;
+        }
+
+        /* Сообщение об успехе */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .success-message.visible {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+        }
+
+        .success-message h2 {
+            color: #6a1b9a;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .success-message p {
+            color: #8e6a9e;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 500px) {
+            .container {
+                padding: 28px 22px;
+                border-radius: 22px;
+            }
+            .logo-text {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-text">Momly</div>
+        </div>
+        <div class="logo-subtitle">Твой личный помощник в материнстве 💕</div>
+
+        <!-- Табы -->
+        <div class="tabs">
+            <div class="tab active" data-tab="login">Войти</div>
+            <div class="tab" data-tab="register">Регистрация</div>
+        </div>
+
+        <!-- Форма входа -->
+        <form class="form active" id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Пароль</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary">Войти в аккаунт</button>
+        </form>
+
+        <!-- Форма регистрации -->
+        <form class="form" id="registerForm">
+            <div class="form-group">
+                <label for="regName">Ваше имя</label>
+                <input type="text" id="regName" placeholder="Как к вам обращаться?" required>
+            </div>
+
+            <div class="form-group">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" placeholder="your@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" placeholder="Минимум 6 символов" minlength="6" required>
+            </div>
+
+            <label style="margin-top: 4px;">Ваш текущий статус</label>
+            <div class="status-selector">
+                <div class="status-option">
+                    <input type="radio" id="statusPregnant" name="status" value="pregnant">
+                    <label for="statusPregnant">
+                        <span class="status-emoji">🤰</span>
+                        <span>Беременна</span>
+                    </label>
+                </div>
+                <div class="status-option">
+                    <input type="radio" id="statusBorn" name="status" value="born">
+                    <label for="statusBorn">
+                        <span class="status-emoji">👶</span>
+                        <span>Уже родила</span>
+                    </label>
+                </div>
+                <div class="status-option">
+                    <input type="radio" id="statusPlanning" name="status" value="planning">
+                    <label for="statusPlanning">
+                        <span class="status-emoji">🌸</span>
+                        <span>Планирую беременность</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Условное поле: срок беременности -->
+            <div class="conditional-field" id="pregnantField">
+                <div class="form-group">
+                    <label for="pregWeeks">Срок беременности (недель)</label>
+                    <input type="number" id="pregWeeks" placeholder="Например: 24" min="1" max="42">
+                </div>
+                <div class="form-group">
+                    <label for="pregDueDate">Предполагаемая дата родов</label>
+                    <input type="date" id="pregDueDate">
+                </div>
+            </div>
+
+            <!-- Условное поле: дата рождения ребенка -->
+            <div class="conditional-field" id="bornField">
+                <div class="form-group">
+                    <label for="babyName">Имя малыша</label>
+                    <input type="text" id="babyName" placeholder="Как зовут малыша?">
+                </div>
+                <div class="form-group">
+                    <label for="babyBirthdate">Дата рождения</label>
+                    <input type="date" id="babyBirthdate">
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="agree" required>
+                <label for="agree" style="margin: 0; font-size: 13px; color: #6d4c7d;">
+                    Я согласна с <a href="#">политикой конфиденциальности</a> и понимаю, что мои данные о здоровье защищены
+                </label>
+            </div>
+
+            <button type="submit" class="btn-primary">Создать аккаунт</button>
+        </form>
+
+        <!-- Сообщение об успехе -->
+        <div class="success-message" id="successMessage">
+            <div class="success-icon">🎉</div>
+            <h2>Добро пожаловать в Momly!</h2>
+            <p>Ваш аккаунт создан. Сейчас мы перенаправим вас в личный кабинет...</p>
+        </div>
+    </div>
+
+    <script>
+        // Переключение табов
+        const tabs = document.querySelectorAll('.tab');
+        const forms = document.querySelectorAll('.form');
+        const successMessage = document.getElementById('successMessage');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                forms.forEach(form => form.classList.remove('active'));
+                successMessage.classList.remove('visible');
+
+                document.getElementById(target + 'Form').classList.add('active');
+            });
+        });
+
+        // Условные поля в зависимости от статуса
+        const statusRadios = document.querySelectorAll('input[name="status"]');
+        const pregnantField = document.getElementById('pregnantField');
+        const bornField = document.getElementById('bornField');
+
+        statusRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                pregnantField.classList.remove('visible');
+                bornField.classList.remove('visible');
+
+                if (e.target.value === 'pregnant') {
+                    pregnantField.classList.add('visible');
+                } else if (e.target.value === 'born') {
+                    bornField.classList.add('visible');
+                }
+            });
+        });
+
+        // Обработка формы входа
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            // Здесь будет запрос к бэкенду
+            console.log('Вход:', email);
+            window.location.href = 'glavnay.html';
+        });
+
+        // Обработка формы регистрации
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Собираем данные
+            const data = {
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                status: document.querySelector('input[name="status"]:checked')?.value
+            };
+
+            if (data.status === 'pregnant') {
+                data.pregWeeks = document.getElementById('pregWeeks').value;
+                data.pregDueDate = document.getElementById('pregDueDate').value;
+            } else if (data.status === 'born') {
+                data.babyName = document.getElementById('babyName').value;
+                data.babyBirthdate = document.getElementById('babyBirthdate').value;
+            }
+
+            // Здесь будет запрос к бэкенду
+            console.log('Регистрация:', data);
+
+            // Показываем сообщение об успехе
+            forms.forEach(form => form.classList.remove('active'));
+            document.querySelector('.tabs').style.display = 'none';
+            successMessage.classList.add('visible');
+
+            // Имитация редиректа на дашборд
+            setTimeout(() => {
+                // Вместо alert('Переход на главную страницу...')
+localStorage.setItem('momly_user_data', JSON.stringify({
+    name: data.name,
+    email: data.email,
+    status: data.status,
+    pregnant: data.status === 'pregnant' ? { weeks: data.pregWeeks, dueDate: data.pregDueDate } : null,
+    kids: data.status === 'born' ? [{
+        id: 'kid_' + Date.now(),
+        name: data.babyName,
+        birthdate: data.babyBirthdate,
+        gender: ''
+    }] : [],
+    activeKidId: data.status === 'born' ? 'kid_' + Date.now() : null,
+    mood: {},
+    selfcare: {},
+    logs: {},
+    nightMode: false,
+    createdAt: new Date().toISOString()
+}));
+window.location.href = 'glavnay.html';
+            }, 2500);
+        });
+
+        // Автоматический расчет срока беременности по дате родов
+        document.getElementById('pregDueDate').addEventListener('change', (e) => {
+            const dueDate = new Date(e.target.value);
+            const today = new Date();
+            const conceptionDate = new Date(dueDate);
+            conceptionDate.setDate(conceptionDate.getDate() - 280); // 40 недель
+
+            const diffTime = today - conceptionDate;
+            const diffWeeks = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 7));
+
+            if (diffWeeks > 0 && diffWeeks <= 42) {
+                document.getElementById('pregWeeks').value = diffWeeks;
+            }
+        });
+
+        
+    </script>
+</body>
+</html>
